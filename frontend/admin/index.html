@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>农产品溯源管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .nav-tab:hover {
+            background: #e0e0e0;
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .content-area {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .page h2 {
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table th, table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+        .modal-header h3 {
+            margin: 0;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-info {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .qr-code-container {
+            text-align: center;
+            padding: 20px;
+        }
+        .qr-code-container img {
+            max-width: 300px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .traceability-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .traceability-info h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .traceability-info-item {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .traceability-info-label {
+            width: 100px;
+            font-weight: 500;
+            color: #666;
+        }
+        .traceability-info-value {
+            flex: 1;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #667eea;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .timeline-item h5 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .timeline-item p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 农产品溯源管理系统</h1>
+            <p>Agricultural Product Traceability Management System</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-page="planting">种植档案</button>
+            <button class="nav-tab" data-page="production">生产记录</button>
+            <button class="nav-tab" data-page="detection">检测管理</button>
+            <button class="nav-tab" data-page="traceability">溯源码</button>
+            <button class="nav-tab" data-page="warehouse">仓储流转</button>
+            <button class="nav-tab" data-page="orders">销售配送</button>
+        </div>
+
+        <div class="content-area">
+            <!-- 种植档案页面 -->
+            <div id="page-planting" class="page active">
+                <h2>种植档案管理</h2>
+                <div>
+                    <button class="btn btn-primary" onclick="showFarmerModal()">添加农户</button>
+                    <button class="btn btn-primary" onclick="showPlotModal()">添加地块</button>
+                    <button class="btn btn-primary" onclick="showVarietyModal()">添加品种</button>
+                    <button class="btn btn-success" onclick="showPlantingArchiveModal()">创建种植档案</button>
+                </div>
+                
+                <h3 style="margin-top: 30px;">农户列表</h3>
+                <table id="farmer-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>姓名</th>
+                            <th>电话</th>
+                            <th>地址</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">地块列表</h3>
+                <table id="plot-table">
+                    <thead>
+                        <tr>
+                            <th>地块编号</th>
+                            <th>名称</th>
+                            <th>面积(亩)</th>
+                            <th>位置</th>
+                            <th>土壤类型</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">品种列表</h3>
+                <table id="variety-table">
+                    <thead>
+                        <tr>
+                            <th>品种编号</th>
+                            <th>名称</th>
+                            <th>分类</th>
+                            <th>生长周期(天)</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">种植档案列表</h3>
+                <table id="planting-archive-table">
+                    <thead>
+                        <tr>
+                            <th>档案编号</th>
+                            <th>种植日期</th>
+                            <th>预计收获</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 生产记录页面 -->
+            <div id="page-production" class="page">
+                <h2>生产记录管理</h2>
+                <button class="btn btn-primary" onclick="showProductionRecordModal()">添加生产记录</button>
+                
+                <h3 style="margin-top: 30px;">生产记录列表</h3>
+                <table id="production-record-table">
+                    <thead>
+                        <tr>
+                            <th>记录编号</th>
+                            <th>类型</th>
+                            <th>操作日期</th>
+                            <th>产品名称</th>
+                            <th>用量</th>
+                            <th>操作人</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 检测管理页面 -->
+            <div id="page-detection" class="page">
+                <h2>检测管理</h2>
+                <button class="btn btn-primary" onclick="showDetectionRecordModal()">添加检测记录</button>
+                
+                <h3 style="margin-top: 30px;">检测记录列表</h3>
+                <table id="detection-record-table">
+                    <thead>
+                        <tr>
+                            <th>检测编号</th>
+                            <th>批次号</th>
+                            <th>检测日期</th>
+                            <th>检测机构</th>
+                            <th>结果</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 溯源码页面 -->
+            <div id="page-traceability" class="page">
+                <h2>溯源码管理</h2>
+                <button class="btn btn-primary" onclick="showGenerateQRCodeModal()">生成溯源码</button>
+                
+                <h3 style="margin-top: 30px;">溯源码列表</h3>
+                <table id="traceability-code-table">
+                    <thead>
+                        <tr>
+                            <th>溯源码</th>
+                            <th>批次号</th>
+                            <th>产品名称</th>
+                            <th>数量</th>
+                            <th>状态</th>
+                            <th>生成时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 仓储流转页面 -->
+            <div id="page-warehouse" class="page">
+                <h2>仓储流转管理</h2>
+                <button class="btn btn-primary" onclick="showWarehouseModal()">添加仓库</button>
+                <button class="btn btn-success" onclick="showWarehouseInModal()">入库</button>
+                <button class="btn btn-danger" onclick="showWarehouseOutModal()">出库</button>
+                
+                <h3 style="margin-top: 30px;">仓库列表</h3>
+                <table id="warehouse-table">
+                    <thead>
+                        <tr>
+                            <th>仓库编号</th>
+                            <th>名称</th>
+                            <th>位置</th>
+                            <th>负责人</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">库存列表</h3>
+                <table id="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>批次号</th>
+                            <th>产品名称</th>
+                            <th>数量</th>
+                            <th>单位</th>
+                            <th>入库日期</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">入库记录</h3>
+                <table id="warehouse-in-table">
+                    <thead>
+                        <tr>
+                            <th>入库单号</th>
+                            <th>批次号</th>
+                            <th>产品名称</th>
+                            <th>数量</th>
+                            <th>入库日期</th>
+                            <th>操作人</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">出库记录</h3>
+                <table id="warehouse-out-table">
+                    <thead>
+                        <tr>
+                            <th>出库单号</th>
+                            <th>批次号</th>
+                            <th>产品名称</th>
+                            <th>数量</th>
+                            <th>出库日期</th>
+                            <th>目的地</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 销售配送页面 -->
+            <div id="page-orders" class="page">
+                <h2>销售配送管理</h2>
+                <button class="btn btn-primary" onclick="showCreateOrderModal()">创建订单</button>
+                
+                <h3 style="margin-top: 30px;">订单列表</h3>
+                <table id="orders-table">
+                    <thead>
+                        <tr>
+                            <th>订单号</th>
+                            <th>客户姓名</th>
+                            <th>客户电话</th>
+                            <th>总金额</th>
+                            <th>状态</th>
+                            <th>下单时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">配送单列表</h3>
+                <table id="delivery-order-table">
+                    <thead>
+                        <tr>
+                            <th>配送单号</th>
+                            <th>收货人</th>
+                            <th>收货电话</th>
+                            <th>配送地址</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框容器 -->
+    <div id="modal-container"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        // 页面切换
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                
+                this.classList.add('active');
+                const pageId = 'page-' + this.dataset.page;
+                document.getElementById(pageId).classList.add('active');
+                
+                // 加载对应页面数据
+                loadPageData(this.dataset.page);
+            });
+        });
+
+        // 加载页面数据
+        function loadPageData(page) {
+            switch(page) {
+                case 'planting':
+                    loadFarmers();
+                    loadPlots();
+                    loadVarieties();
+                    loadPlantingArchives();
+                    break;
+                case 'production':
+                    loadProductionRecords();
+                    break;
+                case 'detection':
+                    loadDetectionRecords();
+                    break;
+                case 'traceability':
+                    loadTraceabilityCodes();
+                    break;
+                case 'warehouse':
+                    loadWarehouses();
+                    loadInventorys();
+                    loadWarehouseIns();
+                    loadWarehouseOuts();
+                    break;
+                case 'orders':
+                    loadOrders();
+                    loadDeliveryOrders();
+                    break;
+            }
+        }
+
+        // 通用API请求函数
+        async function apiRequest(url, options = {}) {
+            try {
+                const response = await fetch(API_BASE + url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API请求失败:', error);
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        // 加载农户列表
+        async function loadFarmers() {
+            const result = await apiRequest('/farmer/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#farmer-table tbody');
+                tbody.innerHTML = result.data.map(f => `
+                    <tr>
+                        <td>${f.id}</td>
+                        <td>${f.name}</td>
+                        <td>${f.phone || '-'}</td>
+                        <td>${f.address || '-'}</td>
+                        <td><span class="status-badge ${f.status === 1 ? 'status-success' : 'status-danger'}">${f.status === 1 ? '正常' : '禁用'}</span></td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteFarmer(${f.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载地块列表
+        async function loadPlots() {
+            const result = await apiRequest('/plot/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#plot-table tbody');
+                tbody.innerHTML = result.data.map(p => `
+                    <tr>
+                        <td>${p.plotNo}</td>
+                        <td>${p.name}</td>
+                        <td>${p.area || '-'}</td>
+                        <td>${p.location || '-'}</td>
+                        <td>${p.soilType || '-'}</td>
+                        <td><span class="status-badge ${p.status === 1 ? 'status-info' : 'status-warning'}">${p.status === 1 ? '空闲' : '种植中'}</span></td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deletePlot(${p.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载品种列表
+        async function loadVarieties() {
+            const result = await apiRequest('/variety/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#variety-table tbody');
+                tbody.innerHTML = result.data.map(v => `
+                    <tr>
+                        <td>${v.varietyNo}</td>
+                        <td>${v.name}</td>
+                        <td>${v.category || '-'}</td>
+                        <td>${v.growthCycle || '-'}</td>
+                        <td><span class="status-badge ${v.status === 1 ? 'status-success' : 'status-danger'}">${v.status === 1 ? '启用' : '禁用'}</span></td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteVariety(${v.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载种植档案列表
+        async function loadPlantingArchives() {
+            const result = await apiRequest('/planting-archive/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#planting-archive-table tbody');
+                const statusMap = {1: '种植中', 2: '已收获', 3: '已完成'};
+                const statusClassMap = {1: 'status-warning', 2: 'status-info', 3: 'status-success'};
+                tbody.innerHTML = result.data.map(a => `
+                    <tr>
+                        <td>${a.archiveNo}</td>
+                        <td>${a.plantingDate || '-'}</td>
+                        <td>${a.expectedHarvestDate || '-'}</td>
+                        <td><span class="status-badge ${statusClassMap[a.status] || 'status-info'}">${statusMap[a.status] || '-'}</span></td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deletePlantingArchive(${a.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载生产记录列表
+        async function loadProductionRecords() {
+            const result = await apiRequest('/production-record/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#production-record-table tbody');
+                const typeMap = {1: '施肥', 2: '用药', 3: '灌溉'};
+                const typeClassMap = {1: 'status-success', 2: 'status-warning', 3: 'status-info'};
+                tbody.innerHTML = result.data.map(r => `
+                    <tr>
+                        <td>${r.recordNo}</td>
+                        <td><span class="status-badge ${typeClassMap[r.type] || 'status-info'}">${typeMap[r.type] || '-'}</span></td>
+                        <td>${r.operationDate || '-'}</td>
+                        <td>${r.productName || '-'}</td>
+                        <td>${r.dosage || '-'}</td>
+                        <td>${r.operator || '-'}</td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteProductionRecord(${r.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载检测记录列表
+        async function loadDetectionRecords() {
+            const result = await apiRequest('/detection-record/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#detection-record-table tbody');
+                tbody.innerHTML = result.data.map(d => `
+                    <tr>
+                        <td>${d.detectionNo}</td>
+                        <td>${d.batchNo || '-'}</td>
+                        <td>${d.detectionDate || '-'}</td>
+                        <td>${d.detectionOrg || '-'}</td>
+                        <td><span class="status-badge ${d.result === 1 ? 'status-success' : 'status-danger'}">${d.result === 1 ? '合格' : '不合格'}</span></td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteDetectionRecord(${d.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载溯源码列表
+        async function loadTraceabilityCodes() {
+            const result = await apiRequest('/traceability-code/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#traceability-code-table tbody');
+                tbody.innerHTML = result.data.map(t => `
+                    <tr>
+                        <td>${t.code}</td>
+                        <td>${t.batchNo || '-'}</td>
+                        <td>${t.productName || '-'}</td>
+                        <td>${t.quantity || 0} ${t.unit || ''}</td>
+                        <td><span class="status-badge ${t.status === 1 ? 'status-success' : 'status-warning'}">${t.status === 1 ? '可用' : '已使用'}</span></td>
+                        <td>${t.generateTime || '-'}</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="viewTraceabilityInfo('${t.code}')">查看</button>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteTraceabilityCode(${t.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载仓库列表
+        async function loadWarehouses() {
+            const result = await apiRequest('/warehouse/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#warehouse-table tbody');
+                tbody.innerHTML = result.data.map(w => `
+                    <tr>
+                        <td>${w.warehouseNo}</td>
+                        <td>${w.name}</td>
+                        <td>${w.location || '-'}</td>
+                        <td>${w.manager || '-'}</td>
+                        <td><span class="status-badge ${w.status === 1 ? 'status-success' : 'status-danger'}">${w.status === 1 ? '启用' : '禁用'}</span></td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteWarehouse(${w.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载库存列表
+        async function loadInventorys() {
+            const result = await apiRequest('/inventory/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#inventory-table tbody');
+                const statusMap = {1: '在库', 2: '出库'};
+                const statusClassMap = {1: 'status-success', 2: 'status-danger'};
+                tbody.innerHTML = result.data.map(i => `
+                    <tr>
+                        <td>${i.batchNo}</td>
+                        <td>${i.productName || '-'}</td>
+                        <td>${i.quantity || 0}</td>
+                        <td>${i.unit || '-'}</td>
+                        <td>${i.inDate || '-'}</td>
+                        <td><span class="status-badge ${statusClassMap[i.status] || 'status-info'}">${statusMap[i.status] || '-'}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载入库记录
+        async function loadWarehouseIns() {
+            const result = await apiRequest('/warehouse-in/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#warehouse-in-table tbody');
+                tbody.innerHTML = result.data.map(w => `
+                    <tr>
+                        <td>${w.inNo}</td>
+                        <td>${w.batchNo || '-'}</td>
+                        <td>${w.productName || '-'}</td>
+                        <td>${w.quantity || 0} ${w.unit || ''}</td>
+                        <td>${w.inDate || '-'}</td>
+                        <td>${w.operator || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载出库记录
+        async function loadWarehouseOuts() {
+            const result = await apiRequest('/warehouse-out/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#warehouse-out-table tbody');
+                tbody.innerHTML = result.data.map(w => `
+                    <tr>
+                        <td>${w.outNo}</td>
+                        <td>${w.batchNo || '-'}</td>
+                        <td>${w.productName || '-'}</td>
+                        <td>${w.quantity || 0} ${w.unit || ''}</td>
+                        <td>${w.outDate || '-'}</td>
+                        <td>${w.destination || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载订单列表
+        async function loadOrders() {
+            const result = await apiRequest('/orders/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#orders-table tbody');
+                const statusMap = {1: '待配送', 2: '配送中', 3: '已完成', 4: '已取消'};
+                const statusClassMap = {1: 'status-warning', 2: 'status-info', 3: 'status-success', 4: 'status-danger'};
+                tbody.innerHTML = result.data.map(o => `
+                    <tr>
+                        <td>${o.orderNo}</td>
+                        <td>${o.customerName || '-'}</td>
+                        <td>${o.customerPhone || '-'}</td>
+                        <td>¥${o.totalAmount || 0}</td>
+                        <td><span class="status-badge ${statusClassMap[o.status] || 'status-info'}">${statusMap[o.status] || '-'}</span></td>
+                        <td>${o.orderTime || '-'}</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="viewOrderDetail(${o.id})">详情</button>
+                            <button class="btn btn-success" style="padding: 5px 10px; font-size: 12px;" onclick="createDeliveryForOrder(${o.id})">配送</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载配送单列表
+        async function loadDeliveryOrders() {
+            const result = await apiRequest('/delivery-order/list');
+            if (result.code === 200) {
+                const tbody = document.querySelector('#delivery-order-table tbody');
+                const statusMap = {1: '待配送', 2: '配送中', 3: '已签收'};
+                const statusClassMap = {1: 'status-warning', 2: 'status-info', 3: 'status-success'};
+                tbody.innerHTML = result.data.map(d => `
+                    <tr>
+                        <td>${d.deliveryNo}</td>
+                        <td>${d.receiverName || '-'}</td>
+                        <td>${d.receiverPhone || '-'}</td>
+                        <td>${d.deliveryAddress || '-'}</td>
+                        <td><span class="status-badge ${statusClassMap[d.status] || 'status-info'}">${statusMap[d.status] || '-'}</span></td>
+                        <td>
+                            ${d.status === 1 ? `<button class="btn btn-success" style="padding: 5px 10px; font-size: 12px;" onclick="startDelivery(${d.id})">开始配送</button>` : ''}
+                            ${d.status === 2 ? `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="showSignModal(${d.id})">签收</button>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 显示模态框
+        function showModal(title, content, onClose) {
+            const container = document.getElementById('modal-container');
+            container.innerHTML = `
+                <div class="modal active" onclick="if(event.target === this) closeModal()">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>${title}</h3>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div>${content}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('modal-container').innerHTML = '';
+        }
+
+        // 显示添加农户模态框
+        function showFarmerModal() {
+            const content = `
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="farmer-name" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label>电话</label>
+                    <input type="text" id="farmer-phone" placeholder="请输入电话">
+                </div>
+                <div class="form-group">
+                    <label>身份证号</label>
+                    <input type="text" id="farmer-idCard" placeholder="请输入身份证号">
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <textarea id="farmer-address" placeholder="请输入地址" rows="3"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveFarmer()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('添加农户', content);
+        }
+
+        // 保存农户
+        async function saveFarmer() {
+            const data = {
+                name: document.getElementById('farmer-name').value,
+                phone: document.getElementById('farmer-phone').value,
+                idCard: document.getElementById('farmer-idCard').value,
+                address: document.getElementById('farmer-address').value
+            };
+            
+            const result = await apiRequest('/farmer/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadFarmers();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示添加地块模态框
+        function showPlotModal() {
+            const content = `
+                <div class="form-group">
+                    <label>地块名称</label>
+                    <input type="text" id="plot-name" placeholder="请输入地块名称">
+                </div>
+                <div class="form-group">
+                    <label>面积(亩)</label>
+                    <input type="number" id="plot-area" placeholder="请输入面积">
+                </div>
+                <div class="form-group">
+                    <label>位置</label>
+                    <input type="text" id="plot-location" placeholder="请输入位置">
+                </div>
+                <div class="form-group">
+                    <label>土壤类型</label>
+                    <input type="text" id="plot-soilType" placeholder="请输入土壤类型">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="savePlot()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('添加地块', content);
+        }
+
+        // 保存地块
+        async function savePlot() {
+            const data = {
+                name: document.getElementById('plot-name').value,
+                area: parseFloat(document.getElementById('plot-area').value) || 0,
+                location: document.getElementById('plot-location').value,
+                soilType: document.getElementById('plot-soilType').value
+            };
+            
+            const result = await apiRequest('/plot/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadPlots();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示添加品种模态框
+        function showVarietyModal() {
+            const content = `
+                <div class="form-group">
+                    <label>品种名称</label>
+                    <input type="text" id="variety-name" placeholder="请输入品种名称">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="variety-category">
+                        <option value="蔬菜">蔬菜</option>
+                        <option value="水果">水果</option>
+                        <option value="粮食">粮食</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>生长周期(天)</label>
+                    <input type="number" id="variety-growthCycle" placeholder="请输入生长周期">
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="variety-description" placeholder="请输入描述" rows="3"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveVariety()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('添加品种', content);
+        }
+
+        // 保存品种
+        async function saveVariety() {
+            const data = {
+                name: document.getElementById('variety-name').value,
+                category: document.getElementById('variety-category').value,
+                growthCycle: parseInt(document.getElementById('variety-growthCycle').value) || 0,
+                description: document.getElementById('variety-description').value
+            };
+            
+            const result = await apiRequest('/variety/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadVarieties();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示创建种植档案模态框
+        async function showPlantingArchiveModal() {
+            // 加载下拉数据
+            const [farmers, plots, varieties] = await Promise.all([
+                apiRequest('/farmer/list'),
+                apiRequest('/plot/list'),
+                apiRequest('/variety/list')
+            ]);
+
+            const farmerOptions = farmers.code === 200 ? farmers.data.map(f => `<option value="${f.id}">${f.name}</option>`).join('') : '';
+            const plotOptions = plots.code === 200 ? plots.data.filter(p => p.status === 1).map(p => `<option value="${p.id}">${p.name}</option>`).join('') : '';
+            const varietyOptions = varieties.code === 200 ? varieties.data.filter(v => v.status === 1).map(v => `<option value="${v.id}">${v.name}</option>`).join('') : '';
+
+            const content = `
+                <div class="form-group">
+                    <label>农户</label>
+                    <select id="archive-farmerId">
+                        <option value="">请选择农户</option>
+                        ${farmerOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>地块</label>
+                    <select id="archive-plotId">
+                        <option value="">请选择地块（仅显示空闲地块）</option>
+                        ${plotOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>品种</label>
+                    <select id="archive-varietyId">
+                        <option value="">请选择品种</option>
+                        ${varietyOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>种植日期</label>
+                    <input type="date" id="archive-plantingDate">
+                </div>
+                <div class="form-group">
+                    <label>预计收获日期</label>
+                    <input type="date" id="archive-expectedHarvestDate">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="archive-remark" placeholder="请输入备注" rows="3"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="savePlantingArchive()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('创建种植档案', content);
+        }
+
+        // 保存种植档案
+        async function savePlantingArchive() {
+            const data = {
+                farmerId: parseInt(document.getElementById('archive-farmerId').value),
+                plotId: parseInt(document.getElementById('archive-plotId').value),
+                varietyId: parseInt(document.getElementById('archive-varietyId').value),
+                plantingDate: document.getElementById('archive-plantingDate').value || null,
+                expectedHarvestDate: document.getElementById('archive-expectedHarvestDate').value || null,
+                remark: document.getElementById('archive-remark').value
+            };
+            
+            const result = await apiRequest('/planting-archive/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadPlantingArchives();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示添加生产记录模态框
+        async function showProductionRecordModal() {
+            const archives = await apiRequest('/planting-archive/list');
+            const archiveOptions = archives.code === 200 ? archives.data.map(a => `<option value="${a.id}">${a.archiveNo}</option>`).join('') : '';
+
+            const content = `
+                <div class="form-group">
+                    <label>种植档案</label>
+                    <select id="record-archiveId">
+                        <option value="">请选择种植档案</option>
+                        ${archiveOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="record-type">
+                        <option value="1">施肥</option>
+                        <option value="2">用药</option>
+                        <option value="3">灌溉</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>操作日期</label>
+                    <input type="date" id="record-operationDate">
+                </div>
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="record-productName" placeholder="请输入产品名称（肥料/农药名称）">
+                </div>
+                <div class="form-group">
+                    <label>用量</label>
+                    <input type="text" id="record-dosage" placeholder="请输入用量">
+                </div>
+                <div class="form-group">
+                    <label>使用方法</label>
+                    <input type="text" id="record-method" placeholder="请输入使用方法">
+                </div>
+                <div class="form-group">
+                    <label>操作人</label>
+                    <input type="text" id="record-operator" placeholder="请输入操作人">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="record-remark" placeholder="请输入备注" rows="3"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveProductionRecord()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('添加生产记录', content);
+        }
+
+        // 保存生产记录
+        async function saveProductionRecord() {
+            const data = {
+                archiveId: parseInt(document.getElementById('record-archiveId').value),
+                type: parseInt(document.getElementById('record-type').value),
+                operationDate: document.getElementById('record-operationDate').value || null,
+                productName: document.getElementById('record-productName').value,
+                dosage: document.getElementById('record-dosage').value,
+                method: document.getElementById('record-method').value,
+                operator: document.getElementById('record-operator').value,
+                remark: document.getElementById('record-remark').value
+            };
+            
+            const result = await apiRequest('/production-record/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadProductionRecords();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示添加检测记录模态框
+        async function showDetectionRecordModal() {
+            const archives = await apiRequest('/planting-archive/list');
+            const archiveOptions = archives.code === 200 ? archives.data.map(a => `<option value="${a.id}">${a.archiveNo}</option>`).join('') : '';
+
+            const content = `
+                <div class="form-group">
+                    <label>种植档案</label>
+                    <select id="detection-archiveId">
+                        <option value="">请选择种植档案</option>
+                        ${archiveOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>批次号</label>
+                    <input type="text" id="detection-batchNo" placeholder="请输入批次号">
+                </div>
+                <div class="form-group">
+                    <label>检测日期</label>
+                    <input type="date" id="detection-detectionDate">
+                </div>
+                <div class="form-group">
+                    <label>检测机构</label>
+                    <input type="text" id="detection-detectionOrg" placeholder="请输入检测机构">
+                </div>
+                <div class="form-group">
+                    <label>检测项目</label>
+                    <input type="text" id="detection-detectionItems" placeholder="请输入检测项目">
+                </div>
+                <div class="form-group">
+                    <label>检测结果</label>
+                    <select id="detection-result">
+                        <option value="0">不合格</option>
+                        <option value="1">合格</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>检测报告URL</label>
+                    <input type="text" id="detection-reportUrl" placeholder="请输入检测报告URL">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="detection-remark" placeholder="请输入备注" rows="3"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveDetectionRecord()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('添加检测记录', content);
+        }
+
+        // 保存检测记录
+        async function saveDetectionRecord() {
+            const data = {
+                archiveId: parseInt(document.getElementById('detection-archiveId').value),
+                batchNo: document.getElementById('detection-batchNo').value,
+                detectionDate: document.getElementById('detection-detectionDate').value || null,
+                detectionOrg: document.getElementById('detection-detectionOrg').value,
+                detectionItems: document.getElementById('detection-detectionItems').value,
+                result: parseInt(document.getElementById('detection-result').value),
+                reportUrl: document.getElementById('detection-reportUrl').value,
+                remark: document.getElementById('detection-remark').value
+            };
+            
+            const result = await apiRequest('/detection-record/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadDetectionRecords();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示生成溯源码模态框
+        async function showGenerateQRCodeModal() {
+            const [archives, detections] = await Promise.all([
+                apiRequest('/planting-archive/list'),
+                apiRequest('/detection-record/list')
+            ]);
+
+            const archiveOptions = archives.code === 200 ? archives.data.map(a => `<option value="${a.id}">${a.archiveNo}</option>`).join('') : '';
+            const detectionOptions = detections.code === 200 ? detections.data.filter(d => d.result === 1).map(d => `<option value="${d.id}">${d.detectionNo} - ${d.batchNo || ''}</option>`).join('') : '';
+
+            const content = `
+                <div class="form-group">
+                    <label>种植档案</label>
+                    <select id="qrcode-archiveId">
+                        <option value="">请选择种植档案</option>
+                        ${archiveOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>检测记录（仅显示合格的）</label>
+                    <select id="qrcode-detectionId">
+                        <option value="">请选择检测记录</option>
+                        ${detectionOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="qrcode-productName" placeholder="请输入产品名称">
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="qrcode-quantity" placeholder="请输入数量">
+                </div>
+                <div class="form-group">
+                    <label>单位</label>
+                    <input type="text" id="qrcode-unit" placeholder="请输入单位（如：kg、斤、个）">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="generateQRCode()">生成</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('生成溯源码', content);
+        }
+
+        // 生成溯源码
+        async function generateQRCode() {
+            const archiveId = document.getElementById('qrcode-archiveId').value;
+            const detectionId = document.getElementById('qrcode-detectionId').value;
+            const productName = document.getElementById('qrcode-productName').value;
+            const quantity = document.getElementById('qrcode-quantity').value;
+            const unit = document.getElementById('qrcode-unit').value;
+
+            let url = `/traceability-code/generate?archiveId=${archiveId}&productName=${encodeURIComponent(productName)}&quantity=${quantity}&unit=${encodeURIComponent(unit)}`;
+            if (detectionId) {
+                url += `&detectionId=${detectionId}`;
+            }
+            
+            const result = await apiRequest(url, {
+                method: 'POST'
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                // 显示生成的二维码
+                const qrContent = `
+                    <div class="qr-code-container">
+                        <p>溯源码：${result.data.code}</p>
+                        <p>批次号：${result.data.batchNo}</p>
+                        <p>溯源链接：<a href="${result.data.traceabilityUrl}" target="_blank">${result.data.traceabilityUrl}</a></p>
+                        ${result.data.qrCodeBase64 ? `<img src="data:image/png;base64,${result.data.qrCodeBase64}" alt="二维码">` : ''}
+                    </div>
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="closeModal(); loadTraceabilityCodes();">确定</button>
+                    </div>
+                `;
+                showModal('二维码生成成功', qrContent);
+            } else {
+                alert('生成失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 查看溯源信息
+        async function viewTraceabilityInfo(code) {
+            const result = await apiRequest(`/traceability-code/info/${code}`);
+            
+            if (result.code === 200 && result.data.success) {
+                const data = result.data;
+                let content = `
+                    <div class="traceability-info">
+                        <h4>基本信息</h4>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">溯源码：</span>
+                            <span class="traceability-info-value">${data.code || '-'}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">批次号：</span>
+                            <span class="traceability-info-value">${data.batchNo || '-'}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">产品名称：</span>
+                            <span class="traceability-info-value">${data.productName || '-'}</span>
+                        </div>
+                    </div>
+                `;
+
+                if (data.plantingArchive) {
+                    const archive = data.plantingArchive;
+                    content += `
+                        <div class="traceability-info">
+                            <h4>🌱 种植信息</h4>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">档案编号：</span>
+                                <span class="traceability-info-value">${archive.archiveNo || '-'}</span>
+                            </div>
+                            ${archive.plot ? `
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">地块：</span>
+                                <span class="traceability-info-value">${archive.plot.name || '-'}</span>
+                            </div>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">地块位置：</span>
+                                <span class="traceability-info-value">${archive.plot.location || '-'}</span>
+                            </div>
+                            ` : ''}
+                            ${archive.variety ? `
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">品种：</span>
+                                <span class="traceability-info-value">${archive.variety.name || '-'}</span>
+                            </div>
+                            ` : ''}
+                            ${archive.farmer ? `
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">农户：</span>
+                                <span class="traceability-info-value">${archive.farmer.name || '-'}</span>
+                            </div>
+                            ` : ''}
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">种植日期：</span>
+                                <span class="traceability-info-value">${archive.plantingDate || '-'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (data.productionRecords && data.productionRecords.length > 0) {
+                    content += `
+                        <div class="traceability-info">
+                            <h4>📝 生产记录</h4>
+                            <div class="timeline">
+                                ${data.productionRecords.map(r => `
+                                    <div class="timeline-item">
+                                        <h5>${r.typeName || '-'} - ${r.operationDate || '-'}</h5>
+                                        <p>产品：${r.productName || '-'} | 用量：${r.dosage || '-'}</p>
+                                        <p>操作人：${r.operator || '-'}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (data.detectionRecord) {
+                    const detection = data.detectionRecord;
+                    content += `
+                        <div class="traceability-info">
+                            <h4>🧪 检测信息</h4>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">检测编号：</span>
+                                <span class="traceability-info-value">${detection.detectionNo || '-'}</span>
+                            </div>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">检测机构：</span>
+                                <span class="traceability-info-value">${detection.detectionOrg || '-'}</span>
+                            </div>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">检测结果：</span>
+                                <span class="traceability-info-value"><span class="status-badge ${detection.result === 1 ? 'status-success' : 'status-danger'}">${detection.resultName || '-'}</span></span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (data.warehouseIn || data.warehouseOut) {
+                    content += `
+                        <div class="traceability-info">
+                            <h4>📦 仓储信息</h4>
+                            ${data.warehouseIn ? `
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">入库单号：</span>
+                                <span class="traceability-info-value">${data.warehouseIn.inNo || '-'}</span>
+                            </div>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">入库日期：</span>
+                                <span class="traceability-info-value">${data.warehouseIn.inDate || '-'}</span>
+                            </div>
+                            ` : ''}
+                            ${data.warehouseOut ? `
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">出库单号：</span>
+                                <span class="traceability-info-value">${data.warehouseOut.outNo || '-'}</span>
+                            </div>
+                            <div class="traceability-info-item">
+                                <span class="traceability-info-label">出库日期：</span>
+                                <span class="traceability-info-value">${data.warehouseOut.outDate || '-'}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                content += `
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="closeModal()">关闭</button>
+                    </div>
+                `;
+
+                showModal('溯源信息', content);
+            } else {
+                alert('获取失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 显示添加仓库模态框
+        function showWarehouseModal() {
+            const content = `
+                <div class="form-group">
+                    <label>仓库名称</label>
+                    <input type="text" id="warehouse-name" placeholder="请输入仓库名称">
+                </div>
+                <div class="form-group">
+                    <label>位置</label>
+                    <input type="text" id="warehouse-location" placeholder="请输入位置">
+                </div>
+                <div class="form-group">
+                    <label>容量</label>
+                    <input type="number" id="warehouse-capacity" placeholder="请输入容量">
+                </div>
+                <div class="form-group">
+                    <label>负责人</label>
+                    <input type="text" id="warehouse-manager" placeholder="请输入负责人">
+                </div>
+                <div class="form-group">
+                    <label>联系电话</label>
+                    <input type="text" id="warehouse-phone" placeholder="请输入联系电话">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveWarehouse()">保存</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('添加仓库', content);
+        }
+
+        // 保存仓库
+        async function saveWarehouse() {
+            const data = {
+                name: document.getElementById('warehouse-name').value,
+                location: document.getElementById('warehouse-location').value,
+                capacity: parseFloat(document.getElementById('warehouse-capacity').value) || 0,
+                manager: document.getElementById('warehouse-manager').value,
+                phone: document.getElementById('warehouse-phone').value
+            };
+            
+            const result = await apiRequest('/warehouse/save', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            
+            if (result.code === 200) {
+                alert('保存成功');
+                closeModal();
+                loadWarehouses();
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+        }
+
+        // 显示入库模态框
+        async function showWarehouseInModal() {
+            const [warehouses, archives, detections] = await Promise.all([
+                apiRequest('/warehouse/list'),
+                apiRequest('/planting-archive/list'),
+                apiRequest('/detection-record/list')
+            ]);
+
+            const warehouseOptions = warehouses.code === 200 ? warehouses.data.filter(w => w.status === 1).map(w => `<option value="${w.id}">${w.name}</option>`).join('') : '';
+            const archiveOptions = archives.code === 200 ? archives.data.map(a => `<option value="${a.id}">${a.archiveNo}</option>`).join('') : '';
+            const detectionOptions = detections.code === 200 ? detections.data.filter(d => d.result === 1).map(d => `<option value="${d.id}">${d.detectionNo} - ${d.batchNo || ''}</option>`).join('') : '';
+
+            const content = `
+                <div class="form-group">
+                    <label>仓库</label>
+                    <select id="warehouseIn-warehouseId">
+                        <option value="">请选择仓库</option>
+                        ${warehouseOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>种植档案</label>
+                    <select id="warehouseIn-archiveId">
+                        <option value="">请选择种植档案</option>
+                        ${archiveOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>检测记录（仅显示合格的，入库依赖检测合格结果）</label>
+                    <select id="warehouseIn-detectionId">
+                        <option value="">请选择检测记录</option>
+                        ${detectionOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>批次号</label>
+                    <input type="text" id="warehouseIn-batchNo" placeholder="请输入批次号">
+                </div>
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="warehouseIn-productName" placeholder="请输入产品名称">
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="warehouseIn-quantity" placeholder="请输入数量">
+                </div>
+                <div class="form-group">
+                    <label>单位</label>
+                    <input type="text" id="warehouseIn-unit" placeholder="请输入单位">
+                </div>
+                <div class="form-group">
+                    <label>操作人</label>
+                    <input type="text" id="warehouseIn-operator" placeholder="请输入操作人">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="executeWarehouseIn()">入库</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('产品入库', content);
+        }
+
+        // 执行入库
+        async function executeWarehouseIn() {
+            const warehouseId = document.getElementById('warehouseIn-warehouseId').value;
+            const archiveId = document.getElementById('warehouseIn-archiveId').value;
+            const detectionId = document.getElementById('warehouseIn-detectionId').value;
+            const batchNo = document.getElementById('warehouseIn-batchNo').value;
+            const productName = document.getElementById('warehouseIn-productName').value;
+            const quantity = document.getElementById('warehouseIn-quantity').value;
+            const unit = document.getElementById('warehouseIn-unit').value;
+            const operator = document.getElementById('warehouseIn-operator').value;
+
+            let url = `/warehouse-in/execute?warehouseId=${warehouseId}&productName=${encodeURIComponent(productName)}&quantity=${quantity}&unit=${encodeURIComponent(unit)}`;
+            if (archiveId) url += `&archiveId=${archiveId}`;
+            if (detectionId) url += `&detectionId=${detectionId}`;
+            if (batchNo) url += `&batchNo=${encodeURIComponent(batchNo)}`;
+            if (operator) url += `&operator=${encodeURIComponent(operator)}`;
+            
+            const result = await apiRequest(url, {
+                method: 'POST'
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                alert('入库成功');
+                closeModal();
+                loadPageData('warehouse');
+            } else {
+                alert('入库失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 显示出库模态框
+        async function showWarehouseOutModal() {
+            const [warehouses, inventory] = await Promise.all([
+                apiRequest('/warehouse/list'),
+                apiRequest('/inventory/list')
+            ]);
+
+            const warehouseOptions = warehouses.code === 200 ? warehouses.data.filter(w => w.status === 1).map(w => `<option value="${w.id}">${w.name}</option>`).join('') : '';
+            
+            const inventoryData = inventory.code === 200 ? inventory.data : [];
+            const batchOptions = inventoryData.map(i => `<option value="${i.batchNo}">${i.batchNo} - ${i.productName} (库存: ${i.quantity}${i.unit})</option>`).join('');
+
+            const content = `
+                <div class="form-group">
+                    <label>仓库</label>
+                    <select id="warehouseOut-warehouseId">
+                        <option value="">请选择仓库</option>
+                        ${warehouseOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>批次号（从库存中选择）</label>
+                    <select id="warehouseOut-batchNo">
+                        <option value="">请选择批次</option>
+                        ${batchOptions}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="warehouseOut-productName" placeholder="请输入产品名称">
+                </div>
+                <div class="form-group">
+                    <label>出库数量</label>
+                    <input type="number" id="warehouseOut-quantity" placeholder="请输入出库数量">
+                </div>
+                <div class="form-group">
+                    <label>单位</label>
+                    <input type="text" id="warehouseOut-unit" placeholder="请输入单位">
+                </div>
+                <div class="form-group">
+                    <label>目的地</label>
+                    <input type="text" id="warehouseOut-destination" placeholder="请输入目的地">
+                </div>
+                <div class="form-group">
+                    <label>操作人</label>
+                    <input type="text" id="warehouseOut-operator" placeholder="请输入操作人">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-danger" onclick="executeWarehouseOut()">出库</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('产品出库', content);
+        }
+
+        // 执行出库
+        async function executeWarehouseOut() {
+            const warehouseId = document.getElementById('warehouseOut-warehouseId').value;
+            const batchNo = document.getElementById('warehouseOut-batchNo').value;
+            const productName = document.getElementById('warehouseOut-productName').value;
+            const quantity = document.getElementById('warehouseOut-quantity').value;
+            const unit = document.getElementById('warehouseOut-unit').value;
+            const destination = document.getElementById('warehouseOut-destination').value;
+            const operator = document.getElementById('warehouseOut-operator').value;
+
+            let url = `/warehouse-out/execute?warehouseId=${warehouseId}&batchNo=${encodeURIComponent(batchNo)}&productName=${encodeURIComponent(productName)}&quantity=${quantity}&unit=${encodeURIComponent(unit)}`;
+            if (destination) url += `&destination=${encodeURIComponent(destination)}`;
+            if (operator) url += `&operator=${encodeURIComponent(operator)}`;
+            
+            const result = await apiRequest(url, {
+                method: 'POST'
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                alert('出库成功');
+                closeModal();
+                loadPageData('warehouse');
+            } else {
+                alert('出库失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 显示创建订单模态框
+        async function showCreateOrderModal() {
+            const inventory = await apiRequest('/inventory/list');
+            const inventoryData = inventory.code === 200 ? inventory.data : [];
+            const productOptions = inventoryData.map(i => `
+                <div class="form-group" style="border: 1px solid #ddd; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                    <label>产品选择</label>
+                    <select class="order-item-batchNo" onchange="updateOrderItem(this)">
+                        <option value="">请选择产品</option>
+                        ${inventoryData.map(p => `<option value="${p.batchNo}" data-name="${p.productName}" data-quantity="${p.quantity}" data-unit="${p.unit}">${p.batchNo} - ${p.productName} (库存: ${p.quantity}${p.unit})</option>`).join('')}
+                    </select>
+                    <div class="form-group" style="margin-top: 10px; margin-bottom: 0;">
+                        <label>购买数量</label>
+                        <input type="number" class="order-item-quantity" placeholder="请输入数量" min="1">
+                        <input type="hidden" class="order-item-productName">
+                        <input type="hidden" class="order-item-unit">
+                        <input type="hidden" class="order-item-price" value="0">
+                    </div>
+                </div>
+            `).join('');
+
+            const content = `
+                <div class="form-group">
+                    <label>客户姓名</label>
+                    <input type="text" id="order-customerName" placeholder="请输入客户姓名">
+                </div>
+                <div class="form-group">
+                    <label>客户电话</label>
+                    <input type="text" id="order-customerPhone" placeholder="请输入客户电话">
+                </div>
+                <div class="form-group">
+                    <label>配送地址</label>
+                    <textarea id="order-customerAddress" placeholder="请输入配送地址" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>产品列表</label>
+                    <div id="order-items-container">
+                        ${productOptions}
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="addOrderItem()">+ 添加更多产品</button>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="order-remark" placeholder="请输入备注" rows="2"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="createOrder()">创建订单</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('创建订单', content);
+        }
+
+        // 更新订单项
+        function updateOrderItem(select) {
+            const container = select.closest('.form-group');
+            const selectedOption = select.options[select.selectedIndex];
+            if (selectedOption.value) {
+                container.querySelector('.order-item-productName').value = selectedOption.dataset.name || '';
+                container.querySelector('.order-item-unit').value = selectedOption.dataset.unit || '';
+            }
+        }
+
+        // 添加订单项
+        function addOrderItem() {
+            const container = document.getElementById('order-items-container');
+            const inventoryData = window.inventoryData || [];
+            const productOptions = inventoryData.map(p => `<option value="${p.batchNo}" data-name="${p.productName}" data-quantity="${p.quantity}" data-unit="${p.unit}">${p.batchNo} - ${p.productName} (库存: ${p.quantity}${p.unit})</option>`).join('');
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'form-group';
+            newItem.style.cssText = 'border: 1px solid #ddd; padding: 10px; border-radius: 5px; margin-bottom: 10px;';
+            newItem.innerHTML = `
+                <label>产品选择</label>
+                <select class="order-item-batchNo" onchange="updateOrderItem(this)">
+                    <option value="">请选择产品</option>
+                    ${productOptions}
+                </select>
+                <div class="form-group" style="margin-top: 10px; margin-bottom: 0;">
+                    <label>购买数量</label>
+                    <input type="number" class="order-item-quantity" placeholder="请输入数量" min="1">
+                    <input type="hidden" class="order-item-productName">
+                    <input type="hidden" class="order-item-unit">
+                    <input type="hidden" class="order-item-price" value="0">
+                </div>
+                <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px; margin-top: 5px;" onclick="this.parentElement.remove()">删除此项</button>
+            `;
+            container.appendChild(newItem);
+        }
+
+        // 创建订单
+        async function createOrder() {
+            const customerName = document.getElementById('order-customerName').value;
+            const customerPhone = document.getElementById('order-customerPhone').value;
+            const customerAddress = document.getElementById('order-customerAddress').value;
+            const remark = document.getElementById('order-remark').value;
+
+            const itemContainers = document.querySelectorAll('#order-items-container > .form-group');
+            const items = [];
+            itemContainers.forEach(container => {
+                const batchNo = container.querySelector('.order-item-batchNo').value;
+                const quantity = parseInt(container.querySelector('.order-item-quantity').value) || 0;
+                const productName = container.querySelector('.order-item-productName').value;
+                const unit = container.querySelector('.order-item-unit').value;
+                
+                if (batchNo && quantity > 0) {
+                    items.push({
+                        batchNo: batchNo,
+                        productName: productName,
+                        quantity: quantity,
+                        unit: unit,
+                        price: 0
+                    });
+                }
+            });
+
+            if (!customerName || !customerPhone || !customerAddress) {
+                alert('请填写完整的客户信息');
+                return;
+            }
+
+            if (items.length === 0) {
+                alert('请至少选择一个产品');
+                return;
+            }
+
+            const result = await apiRequest('/orders/create', {
+                method: 'POST',
+                body: JSON.stringify({
+                    customerName: customerName,
+                    customerPhone: customerPhone,
+                    customerAddress: customerAddress,
+                    remark: remark,
+                    items: items
+                })
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                alert('订单创建成功，订单号: ' + result.data.orderNo);
+                closeModal();
+                loadOrders();
+            } else {
+                alert('创建失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 查看订单详情
+        async function viewOrderDetail(orderId) {
+            const result = await apiRequest(`/orders/detail/${orderId}`);
+            
+            if (result.code === 200 && result.data.success) {
+                const data = result.data;
+                const order = data.order;
+                const items = data.items || [];
+                
+                const content = `
+                    <div class="traceability-info">
+                        <h4>订单基本信息</h4>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">订单号：</span>
+                            <span class="traceability-info-value">${order.orderNo || '-'}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">客户姓名：</span>
+                            <span class="traceability-info-value">${order.customerName || '-'}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">客户电话：</span>
+                            <span class="traceability-info-value">${order.customerPhone || '-'}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">配送地址：</span>
+                            <span class="traceability-info-value">${order.customerAddress || '-'}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">总金额：</span>
+                            <span class="traceability-info-value">¥${order.totalAmount || 0}</span>
+                        </div>
+                        <div class="traceability-info-item">
+                            <span class="traceability-info-label">状态：</span>
+                            <span class="traceability-info-value"><span class="status-badge ${order.status === 1 ? 'status-warning' : order.status === 2 ? 'status-info' : order.status === 3 ? 'status-success' : 'status-danger'}">${order.status === 1 ? '待配送' : order.status === 2 ? '配送中' : order.status === 3 ? '已完成' : '已取消'}</span></span>
+                        </div>
+                    </div>
+                    <div class="traceability-info">
+                        <h4>订单明细</h4>
+                        <table style="width: 100%; font-size: 14px;">
+                            <thead>
+                                <tr>
+                                    <th>批次号</th>
+                                    <th>产品名称</th>
+                                    <th>数量</th>
+                                    <th>单价</th>
+                                    <th>小计</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${items.map(item => `
+                                    <tr>
+                                        <td>${item.batchNo || '-'}</td>
+                                        <td>${item.productName || '-'}</td>
+                                        <td>${item.quantity || 0} ${item.unit || ''}</td>
+                                        <td>¥${item.price || 0}</td>
+                                        <td>¥${(item.quantity || 0) * (item.price || 0)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="closeModal()">关闭</button>
+                    </div>
+                `;
+                showModal('订单详情', content);
+            } else {
+                alert('获取失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 为订单创建配送
+        async function createDeliveryForOrder(orderId) {
+            const orderResult = await apiRequest(`/orders/detail/${orderId}`);
+            
+            if (orderResult.code !== 200 || !orderResult.data.success) {
+                alert('获取订单信息失败');
+                return;
+            }
+
+            const order = orderResult.data.order;
+            const items = orderResult.data.items || [];
+            
+            if (order.status !== 1) {
+                alert('只有待配送状态的订单才能创建配送');
+                return;
+            }
+
+            if (items.length === 0) {
+                alert('该订单没有产品明细');
+                return;
+            }
+
+            const item = items[0];
+            
+            const content = `
+                <div class="form-group">
+                    <label>订单号</label>
+                    <input type="text" value="${order.orderNo}" readonly style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>批次号</label>
+                    <input type="text" id="delivery-batchNo" value="${item.batchNo || ''}" readonly style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>产品名称</label>
+                    <input type="text" id="delivery-productName" value="${item.productName || ''}" readonly style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="delivery-quantity" value="${item.quantity || 0}" readonly style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>单位</label>
+                    <input type="text" id="delivery-unit" value="${item.unit || ''}" readonly style="background: #f5f5f5;">
+                </div>
+                <div class="form-group">
+                    <label>收货人姓名</label>
+                    <input type="text" id="delivery-receiverName" value="${order.customerName || ''}">
+                </div>
+                <div class="form-group">
+                    <label>收货人电话</label>
+                    <input type="text" id="delivery-receiverPhone" value="${order.customerPhone || ''}">
+                </div>
+                <div class="form-group">
+                    <label>配送地址</label>
+                    <textarea id="delivery-deliveryAddress" rows="2">${order.customerAddress || ''}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>配送员</label>
+                    <input type="text" id="delivery-deliveryPerson" placeholder="请输入配送员">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="executeCreateDelivery(${orderId})">创建配送</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('创建配送单', content);
+        }
+
+        // 执行创建配送
+        async function executeCreateDelivery(orderId) {
+            const batchNo = document.getElementById('delivery-batchNo').value;
+            const productName = document.getElementById('delivery-productName').value;
+            const quantity = document.getElementById('delivery-quantity').value;
+            const unit = document.getElementById('delivery-unit').value;
+            const receiverName = document.getElementById('delivery-receiverName').value;
+            const receiverPhone = document.getElementById('delivery-receiverPhone').value;
+            const deliveryAddress = document.getElementById('delivery-deliveryAddress').value;
+            const deliveryPerson = document.getElementById('delivery-deliveryPerson').value;
+
+            let url = `/delivery-order/create?orderId=${orderId}&batchNo=${encodeURIComponent(batchNo)}&productName=${encodeURIComponent(productName)}&quantity=${quantity}&unit=${encodeURIComponent(unit)}&receiverName=${encodeURIComponent(receiverName)}&receiverPhone=${encodeURIComponent(receiverPhone)}&deliveryAddress=${encodeURIComponent(deliveryAddress)}`;
+            if (deliveryPerson) url += `&deliveryPerson=${encodeURIComponent(deliveryPerson)}`;
+            
+            const result = await apiRequest(url, {
+                method: 'POST'
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                alert('配送单创建成功');
+                closeModal();
+                loadPageData('orders');
+            } else {
+                alert('创建失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 开始配送
+        async function startDelivery(deliveryId) {
+            if (!confirm('确定要开始配送吗？')) {
+                return;
+            }
+            
+            const result = await apiRequest(`/delivery-order/start/${deliveryId}`, {
+                method: 'POST'
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                alert('开始配送成功');
+                loadDeliveryOrders();
+            } else {
+                alert('操作失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 显示签收模态框
+        function showSignModal(deliveryId) {
+            const content = `
+                <div class="form-group">
+                    <label>签收人姓名</label>
+                    <input type="text" id="sign-person" placeholder="请输入签收人姓名">
+                </div>
+                <div class="form-group">
+                    <label>签收备注</label>
+                    <textarea id="sign-remark" placeholder="请输入签收备注（可选）" rows="2"></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="executeSign(${deliveryId})">确认签收</button>
+                    <button class="btn" onclick="closeModal()">取消</button>
+                </div>
+            `;
+            showModal('签收确认', content);
+        }
+
+        // 执行签收
+        async function executeSign(deliveryId) {
+            const signPerson = document.getElementById('sign-person').value;
+            const signRemark = document.getElementById('sign-remark').value;
+
+            if (!signPerson) {
+                alert('请输入签收人姓名');
+                return;
+            }
+
+            let url = `/sign-record/sign?deliveryId=${deliveryId}&signPerson=${encodeURIComponent(signPerson)}`;
+            if (signRemark) url += `&signRemark=${encodeURIComponent(signRemark)}`;
+            
+            const result = await apiRequest(url, {
+                method: 'POST'
+            });
+            
+            if (result.code === 200 && result.data.success) {
+                alert('签收成功');
+                closeModal();
+                loadPageData('orders');
+            } else {
+                alert('签收失败: ' + (result.message || result.data.message));
+            }
+        }
+
+        // 删除农户
+        async function deleteFarmer(id) {
+            if (!confirm('确定要删除该农户吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/farmer/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadFarmers();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除地块
+        async function deletePlot(id) {
+            if (!confirm('确定要删除该地块吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/plot/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadPlots();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除品种
+        async function deleteVariety(id) {
+            if (!confirm('确定要删除该品种吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/variety/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadVarieties();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除种植档案
+        async function deletePlantingArchive(id) {
+            if (!confirm('确定要删除该种植档案吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/planting-archive/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadPlantingArchives();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除生产记录
+        async function deleteProductionRecord(id) {
+            if (!confirm('确定要删除该生产记录吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/production-record/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadProductionRecords();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除检测记录
+        async function deleteDetectionRecord(id) {
+            if (!confirm('确定要删除该检测记录吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/detection-record/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadDetectionRecords();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除溯源码
+        async function deleteTraceabilityCode(id) {
+            if (!confirm('确定要删除该溯源码吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/traceability-code/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadTraceabilityCodes();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 删除仓库
+        async function deleteWarehouse(id) {
+            if (!confirm('确定要删除该仓库吗？')) {
+                return;
+            }
+            const result = await apiRequest(`/warehouse/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.code === 200 && result.data) {
+                alert('删除成功');
+                loadWarehouses();
+            } else {
+                alert('删除失败: ' + result.message);
+            }
+        }
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPageData('planting');
+        });
+    </script>
+</body>
+</html>

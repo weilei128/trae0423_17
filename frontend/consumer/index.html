@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>农产品溯源查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-box input:focus {
+            border-color: #667eea;
+        }
+        .search-box button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .search-box button:hover {
+            opacity: 0.9;
+        }
+        .search-box button:active {
+            opacity: 0.8;
+        }
+        .scan-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .scan-btn:active {
+            opacity: 0.9;
+        }
+        .traceability-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px dashed #e0e0e0;
+            margin-bottom: 25px;
+        }
+        .traceability-header h3 {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .traceability-header .batch-no {
+            background: #f0f0f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .flow-container {
+            margin-bottom: 30px;
+        }
+        .flow-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .flow-title .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            background: #667eea;
+            color: white;
+        }
+        .flow-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .flow-node {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid #667eea;
+            margin: 10px 0;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+        }
+        .flow-node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .flow-node.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+        }
+        .flow-node.active .flow-icon,
+        .flow-node.active .flow-label {
+            color: white;
+        }
+        .flow-node.done {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-color: #28a745;
+        }
+        .flow-node.done .flow-icon,
+        .flow-node.done .flow-label {
+            color: white;
+        }
+        .flow-icon {
+            font-size: 1.5rem;
+            position: absolute;
+        }
+        .flow-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.75rem;
+            color: #666;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+        .flow-line {
+            width: 3px;
+            height: 30px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+            position: relative;
+            z-index: 1;
+        }
+        .flow-line.done {
+            background: linear-gradient(to bottom, #28a745, #20c997);
+        }
+        .flow-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+        .flow-status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .flow-status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .flow-status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .detail-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        .detail-panel.show {
+            display: block;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .detail-header h5 {
+            font-size: 1rem;
+            color: #333;
+        }
+        .detail-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #999;
+            cursor: pointer;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 480px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .detail-item {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+        .detail-item .label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 2px;
+        }
+        .detail-item .value {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #333;
+            word-break: break-all;
+        }
+        .timeline-container {
+            margin-top: 30px;
+        }
+        .timeline-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .timeline-title .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            background: #ffc107;
+            color: white;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        .timeline-item .type-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+        .timeline-item .type-fertilizer {
+            background: #d4edda;
+            color: #155724;
+        }
+        .timeline-item .type-pesticide {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .timeline-item .type-irrigation {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .timeline-item .date {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .timeline-item .content {
+            font-size: 0.9rem;
+            color: #333;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-info {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+        }
+        .back-btn {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .back-btn:active {
+            background: rgba(255,255,255,0.3);
+        }
+        #video-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 1000;
+        }
+        #video-container.active {
+            display: block;
+        }
+        #video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #video-container .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        #video-container .scan-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+        }
+        #video-container .scan-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            animation: scan 2s infinite;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+        .file-input {
+            display: none;
+        }
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 农产品溯源查询</h1>
+            <p>扫描二维码，了解农产品从产地到餐桌的全流程</p>
+        </header>
+
+        <div id="search-page">
+            <div class="card">
+                <button class="scan-btn" onclick="startScan()">
+                    <span>📷</span>
+                    扫描二维码
+                </button>
+                <div style="text-align: center; margin: 20px 0; color: #999;">
+                    或
+                </div>
+                <div class="search-box">
+                    <input type="text" id="traceability-code" placeholder="请输入溯源码或点击上传图片">
+                    <button onclick="searchByCode()">查询</button>
+                </div>
+                <input type="file" id="file-input" class="file-input" accept="image/*" onchange="handleFileUpload(event)">
+            </div>
+        </div>
+
+        <div id="result-page" style="display: none;">
+            <button class="back-btn" onclick="goBack()">← 返回查询</button>
+            <div class="card" id="traceability-content">
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2024 农产品溯源系统 - 让食品安全看得见
+        </div>
+    </div>
+
+    <div id="video-container">
+        <button class="close-btn" onclick="stopScan()">×</button>
+        <div class="scan-area"></div>
+        <video id="video" autoplay playsinline></video>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        let videoStream = null;
+        let currentTraceabilityData = null;
+
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const code = getQueryParam('code');
+            if (code) {
+                document.getElementById('traceability-code').value = code;
+                searchByCode();
+            }
+        });
+
+        async function apiRequest(url, options = {}) {
+            try {
+                const response = await fetch(API_BASE + url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API请求失败:', error);
+                return { code: 500, message: '网络错误，请稍后重试' };
+            }
+        }
+
+        async function startScan() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('您的浏览器不支持摄像头功能，请手动输入溯源码');
+                return;
+            }
+            try {
+                const videoContainer = document.getElementById('video-container');
+                const video = document.getElementById('video');
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                video.srcObject = videoStream;
+                videoContainer.classList.add('active');
+                alert('请将二维码放入扫描框内');
+            } catch (error) {
+                console.error('摄像头启动失败:', error);
+                alert('无法访问摄像头，请手动输入溯源码或选择图片识别');
+            }
+        }
+
+        function stopScan() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            const videoContainer = document.getElementById('video-container');
+            videoContainer.classList.remove('active');
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            alert('图片识别功能需要后端支持，您可以手动输入溯源码进行查询');
+        }
+
+        async function searchByCode() {
+            const code = document.getElementById('traceability-code').value.trim();
+            if (!code) {
+                alert('请输入溯源码');
+                return;
+            }
+            showLoading();
+            const result = await apiRequest(`/traceability-code/info/${code}`);
+            if (result.code === 200 && result.data.success) {
+                currentTraceabilityData = result.data;
+                displayTraceabilityInfo(result.data);
+            } else {
+                showError(result.message || '未找到该溯源码的信息');
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('search-page').style.display = 'none';
+            document.getElementById('result-page').style.display = 'block';
+            document.getElementById('traceability-content').innerHTML = `
+                <div class="loading">
+                    <p>🔍</p>
+                    <p>正在查询溯源信息...</p>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('traceability-content').innerHTML = `
+                <div class="error">
+                    <p>❌</p>
+                    <p>${message}</p>
+                    <p style="margin-top: 20px; font-size: 0.9rem; color: #666;">
+                        请检查溯源码是否正确，或联系客服咨询
+                    </p>
+                </div>
+            `;
+        }
+
+        function displayTraceabilityInfo(data) {
+            const { code, batchNo, productName, quantity, unit, plantingArchive, productionRecords, detectionRecord, warehouseIn, warehouseOut } = data;
+
+            const nodes = [
+                {
+                    id: 'planting',
+                    icon: '🌱',
+                    label: '种植档案',
+                    hasData: !!plantingArchive,
+                    data: plantingArchive
+                },
+                {
+                    id: 'production',
+                    icon: '📝',
+                    label: '生产记录',
+                    hasData: productionRecords && productionRecords.length > 0,
+                    data: productionRecords
+                },
+                {
+                    id: 'detection',
+                    icon: '🧪',
+                    label: '检测报告',
+                    hasData: !!detectionRecord,
+                    data: detectionRecord
+                },
+                {
+                    id: 'warehouse',
+                    icon: '📦',
+                    label: '仓储流转',
+                    hasData: !!warehouseIn || !!warehouseOut,
+                    data: { warehouseIn, warehouseOut }
+                }
+            ];
+
+            let flowHtml = `
+                <div class="traceability-header">
+                    <h3>${productName || '农产品'}</h3>
+                    <span class="batch-no">批次号：${batchNo || code}</span>
+                </div>
+                <div class="flow-container">
+                    <div class="flow-title">
+                        <span class="icon">🔗</span>
+                        溯源链路图
+                    </div>
+                    <div class="flow-chart">
+            `;
+
+            nodes.forEach((node, index) => {
+                const statusClass = node.hasData ? 'done' : '';
+                flowHtml += `
+                    <div class="flow-node ${statusClass}" onclick="showDetail('${node.id}')">
+                        <span class="flow-icon">${node.icon}</span>
+                        <span class="flow-label">${node.label}
+                            ${node.hasData ? '<span class="flow-status flow-status-success">完成</span>' : '<span class="flow-status flow-status-pending">暂无</span>'}
+                        </span>
+                    </div>
+                `;
+                if (index < nodes.length - 1) {
+                    const nextHasData = nodes[index + 1].hasData;
+                    const lineClass = node.hasData && nextHasData ? 'done' : '';
+                    flowHtml += `<div class="flow-line ${lineClass}"></div>`;
+                }
+            });
+
+            flowHtml += `
+                    </div>
+                </div>
+                <div id="detail-panel" class="detail-panel"></div>
+            `;
+
+            if (productionRecords && productionRecords.length > 0) {
+                const typeNames = { 1: '施肥', 2: '用药', 3: '灌溉' };
+                const typeClasses = { 1: 'type-fertilizer', 2: 'type-pesticide', 3: 'type-irrigation' };
+                
+                flowHtml += `
+                    <div class="timeline-container">
+                        <div class="timeline-title">
+                            <span class="icon">📊</span>
+                            生产记录时间线 (${productionRecords.length}条)
+                        </div>
+                        <div class="timeline">
+                            ${productionRecords.map(record => `
+                                <div class="timeline-item">
+                                    <span class="type-badge ${typeClasses[record.type] || 'type-fertilizer'}">
+                                        ${typeNames[record.type] || record.typeName || '其他'}
+                                    </span>
+                                    <div class="date">操作日期：${record.operationDate || '-'}</div>
+                                    <div class="content">
+                                        <p>产品：${record.productName || '-'}</p>
+                                        <p>用量：${record.dosage || '-'}</p>
+                                        ${record.method ? `<p>方法：${record.method}</p>` : ''}
+                                        <p>操作人：${record.operator || '-'}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            flowHtml += `
+                <div style="text-align: center; color: #666; font-size: 0.85rem; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <p>溯源码：${code}</p>
+                    <p style="margin-top: 5px;">查询时间：${new Date().toLocaleString()}</p>
+                </div>
+            `;
+
+            document.getElementById('traceability-content').innerHTML = flowHtml;
+        }
+
+        function showDetail(nodeId) {
+            if (!currentTraceabilityData) return;
+            
+            const panel = document.getElementById('detail-panel');
+            let html = '';
+            let title = '';
+
+            switch (nodeId) {
+                case 'planting':
+                    const pa = currentTraceabilityData.plantingArchive;
+                    if (!pa) {
+                        html = '<div class="empty">暂无种植档案信息</div>';
+                    } else {
+                        const farmer = pa.farmer || {};
+                        const plot = pa.plot || {};
+                        const variety = pa.variety || {};
+                        const statusMap = { 1: '种植中', 2: '已收获', 3: '已完成' };
+                        const statusClassMap = { 1: 'status-warning', 2: 'status-info', 3: 'status-success' };
+                        
+                        title = '🌱 种植档案详情';
+                        html = `
+                            <div class="detail-header">
+                                <h5>${title}</h5>
+                                <button class="detail-close" onclick="closeDetail()">×</button>
+                            </div>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <div class="label">档案编号</div>
+                                    <div class="value">${pa.archiveNo || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="label">种植日期</div>
+                                    <div class="value">${pa.plantingDate || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="label">预计收获</div>
+                                    <div class="value">${pa.expectedHarvestDate || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="label">种植状态</div>
+                                    <div class="value">
+                                        <span class="status-badge ${statusClassMap[pa.status] || 'status-info'}">
+                                            ${statusMap[pa.status] || '-'}
+                                        </span>
+                                    </div>
+                                </div>
+                                ${farmer.name ? `
+                                <div class="detail-item">
+                                    <div class="label">农户姓名</div>
+                                    <div class="value">${farmer.name || '-'}</div>
+                                </div>
+                                ` : ''}
+                                ${farmer.phone ? `
+                                <div class="detail-item">
+                                    <div class="label">联系电话</div>
+                                    <div class="value">${farmer.phone || '-'}</div>
+                                </div>
+                                ` : ''}
+                                ${plot.name ? `
+                                <div class="detail-item">
+                                    <div class="label">地块名称</div>
+                                    <div class="value">${plot.name || '-'}</div>
+                                </div>
+                                ` : ''}
+                                ${plot.location ? `
+                                <div class="detail-item">
+                                    <div class="label">地块位置</div>
+                                    <div class="value">${plot.location || '-'}</div>
+                                </div>
+                                ` : ''}
+                                ${variety.name ? `
+                                <div class="detail-item">
+                                    <div class="label">品种名称</div>
+                                    <div class="value">${variety.name || '-'}</div>
+                                </div>
+                                ` : ''}
+                                ${variety.category ? `
+                                <div class="detail-item">
+                                    <div class="label">品种分类</div>
+                                    <div class="value">${variety.category || '-'}</div>
+                                </div>
+                                ` : ''}
+                            </div>
+                            ${pa.remark ? `
+                            <div class="detail-item" style="margin-top: 10px;">
+                                <div class="label">备注信息</div>
+                                <div class="value">${pa.remark}</div>
+                            </div>
+                            ` : ''}
+                        `;
+                    }
+                    break;
+
+                case 'production':
+                    const records = currentTraceabilityData.productionRecords;
+                    if (!records || records.length === 0) {
+                        html = '<div class="empty">暂无生产记录</div>';
+                    } else {
+                        const typeNames = { 1: '施肥', 2: '用药', 3: '灌溉' };
+                        title = '📝 生产记录详情';
+                        html = `
+                            <div class="detail-header">
+                                <h5>${title} (${records.length}条)</h5>
+                                <button class="detail-close" onclick="closeDetail()">×</button>
+                            </div>
+                            ${records.map((record, index) => `
+                                <div style="background: white; border-radius: 8px; padding: 15px; margin-bottom: 10px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                        <span style="font-weight: 500;">记录 ${index + 1}</span>
+                                        <span class="type-badge ${record.type === 1 ? 'type-fertilizer' : record.type === 2 ? 'type-pesticide' : 'type-irrigation'}">
+                                            ${typeNames[record.type] || '其他'}
+                                        </span>
+                                    </div>
+                                    <div class="detail-grid">
+                                        <div class="detail-item">
+                                            <div class="label">操作日期</div>
+                                            <div class="value">${record.operationDate || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">产品名称</div>
+                                            <div class="value">${record.productName || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">用量</div>
+                                            <div class="value">${record.dosage || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">操作人</div>
+                                            <div class="value">${record.operator || '-'}</div>
+                                        </div>
+                                    </div>
+                                    ${record.method ? `
+                                    <div class="detail-item" style="margin-top: 10px;">
+                                        <div class="label">使用方法</div>
+                                        <div class="value">${record.method}</div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        `;
+                    }
+                    break;
+
+                case 'detection':
+                    const dr = currentTraceabilityData.detectionRecord;
+                    if (!dr) {
+                        html = '<div class="empty">暂无检测报告</div>';
+                    } else {
+                        const resultName = dr.result === 1 ? '合格' : '不合格';
+                        const resultClass = dr.result === 1 ? 'status-success' : 'status-danger';
+                        title = '🧪 检测报告详情';
+                        html = `
+                            <div class="detail-header">
+                                <h5>${title}</h5>
+                                <button class="detail-close" onclick="closeDetail()">×</button>
+                            </div>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <div class="label">检测编号</div>
+                                    <div class="value">${dr.detectionNo || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="label">检测日期</div>
+                                    <div class="value">${dr.detectionDate || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="label">检测机构</div>
+                                    <div class="value">${dr.detectionOrg || '-'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="label">检测结果</div>
+                                    <div class="value">
+                                        <span class="status-badge ${resultClass}">${resultName}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ${dr.detectionItems ? `
+                            <div class="detail-item" style="margin-top: 10px;">
+                                <div class="label">检测项目</div>
+                                <div class="value">${dr.detectionItems}</div>
+                            </div>
+                            ` : ''}
+                            ${dr.reportUrl ? `
+                            <div style="margin-top: 15px;">
+                                <a href="${dr.reportUrl}" target="_blank" style="color: #667eea; text-decoration: none;">
+                                    📄 查看完整检测报告
+                                </a>
+                            </div>
+                            ` : ''}
+                        `;
+                    }
+                    break;
+
+                case 'warehouse':
+                    const { warehouseIn, warehouseOut } = currentTraceabilityData;
+                    if (!warehouseIn && !warehouseOut) {
+                        html = '<div class="empty">暂无仓储流转记录</div>';
+                    } else {
+                        title = '📦 仓储流转详情';
+                        html = `
+                            <div class="detail-header">
+                                <h5>${title}</h5>
+                                <button class="detail-close" onclick="closeDetail()">×</button>
+                            </div>
+                        `;
+                        
+                        if (warehouseIn) {
+                            html += `
+                                <div style="background: #e8f5e9; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                                    <h6 style="color: #2e7d32; margin-bottom: 10px;">📥 入库记录</h6>
+                                    <div class="detail-grid">
+                                        <div class="detail-item">
+                                            <div class="label">入库单号</div>
+                                            <div class="value">${warehouseIn.inNo || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">入库日期</div>
+                                            <div class="value">${warehouseIn.inDate || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">入库数量</div>
+                                            <div class="value">${warehouseIn.quantity || 0} ${warehouseIn.unit || ''}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">操作人</div>
+                                            <div class="value">${warehouseIn.operator || '-'}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        
+                        if (warehouseOut) {
+                            html += `
+                                <div style="background: #fff3e0; border-radius: 8px; padding: 15px;">
+                                    <h6 style="color: #ef6c00; margin-bottom: 10px;">📤 出库记录</h6>
+                                    <div class="detail-grid">
+                                        <div class="detail-item">
+                                            <div class="label">出库单号</div>
+                                            <div class="value">${warehouseOut.outNo || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">出库日期</div>
+                                            <div class="value">${warehouseOut.outDate || '-'}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">出库数量</div>
+                                            <div class="value">${warehouseOut.quantity || 0} ${warehouseOut.unit || ''}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="label">目的地</div>
+                                            <div class="value">${warehouseOut.destination || '-'}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+                    break;
+            }
+
+            panel.innerHTML = html;
+            panel.classList.add('show');
+        }
+
+        function closeDetail() {
+            const panel = document.getElementById('detail-panel');
+            panel.classList.remove('show');
+        }
+
+        function goBack() {
+            document.getElementById('search-page').style.display = 'block';
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('traceability-code').value = '';
+            currentTraceabilityData = null;
+        }
+    </script>
+</body>
+</html>
